@@ -22,12 +22,12 @@ Custom AI Skill & Portal Web Interaktif untuk menyusun, memperluas, dan mendistr
 
 ### Opsi A: Pasang di Workspace Proyek
 ```bash
-git clone https://github.com/mariofahmi/skillModulAjar.git .agents/skills/modul-ajar-unirow
+git clone https://github.com/mariofahmi/modulajarppkn2026.git .agents/skills/modul-ajar-unirow
 ```
 
 ### Opsi B: Pasang Secara Global (Windows PowerShell)
 ```powershell
-git clone https://github.com/mariofahmi/skillModulAjar.git "$env:USERPROFILE\.gemini\config\skills\modul-ajar-unirow"
+git clone https://github.com/mariofahmi/modulajarppkn2026.git "$env:USERPROFILE\.gemini\config\skills\modul-ajar-unirow"
 ```
 
 ---
@@ -43,7 +43,7 @@ py ".agents\skills\modul-ajar-unirow\scripts\build_modul_ajar.py" "path\ke\RPS.d
 ```
 
 ### 3. Portal Web Katalog & Unduh Instan
-Kunjungi: **[https://mariofahmi.github.io/skillModulAjar/](https://mariofahmi.github.io/skillModulAjar/)**
+Kunjungi: **[https://mariofahmi.github.io/modulajarppkn2026/](https://mariofahmi.github.io/modulajarppkn2026/)**
 
 ---
 
