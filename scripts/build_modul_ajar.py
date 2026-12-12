@@ -201,7 +201,7 @@ def add_cover_page(doc, data):
     r_top.font.bold = True
     r_top.font.color.rgb = SKY
 
-    logo_path = os.path.join(ASSETS_DIR, "logo_mfs.png")
+    logo_path = os.path.join(ASSETS_DIR, "logo_unirow.png")
     if os.path.exists(logo_path):
         p_logo = cell.add_paragraph()
         p_logo.alignment = WD_ALIGN_PARAGRAPH.CENTER
