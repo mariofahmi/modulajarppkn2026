@@ -3,48 +3,344 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Skill Modul Ajar UNIROW OBE 2026 — Katalog & Generator Bahan Ajar</title>
-  <meta name="description" content="Portal Katalog 62 Modul Ajar OBE 2026 dan Custom AI Skill Generator Program Studi PPKn FKIP Universitas PGRI Ronggolawe (UNIROW) Tuban.">
+  <title>Skill Modul Ajar UNIROW OBE 2026 — Generator Web & Katalog 62 Bahan Ajar</title>
+  <meta name="description" content="Generator Web Interaktif & Portal Katalog 62 Modul Ajar OBE 2026 Program Studi PPKn FKIP Universitas PGRI Ronggolawe (UNIROW) Tuban.">
+  <!-- JSZip untuk Ekspor Dokumen Word (.docx) Hasil Edit Langsung di Browser -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
   <style>
+    /* ── GENERATOR WORKBENCH ────────────────────────────── */
+    .gen-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 14px;
+      padding: 14px 18px;
+      margin-bottom: 18px;
+    }
+    .gen-select-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      flex: 1;
+      min-width: 260px;
+    }
+    .gen-select-wrap label {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: #93c5fd;
+      white-space: nowrap;
+    }
+    .gen-select-wrap select {
+      flex: 1;
+      min-width: 240px;
+      padding: 9px 12px;
+      border-radius: 9px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-surface, #0b1120);
+      color: var(--text-primary);
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+    .gen-toolbar-btns {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .btn-mini {
+      padding: 8px 13px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      border: 1px solid var(--border-color);
+      background: rgba(148, 163, 184, 0.1);
+      color: var(--text-primary);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .btn-mini:hover {
+      border-color: #76AEE0;
+      background: rgba(37, 83, 140, 0.3);
+    }
+    .gen-workbench {
+      display: grid;
+      grid-template-columns: minmax(340px, 1fr) minmax(360px, 1.05fr);
+      gap: 20px;
+      align-items: start;
+      margin-bottom: 56px;
+    }
+    @media (max-width: 1024px) {
+      .gen-workbench { grid-template-columns: 1fr; }
+    }
+    .editor-panel, .preview-panel {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      padding: 20px;
+    }
+    .editor-tabs {
+      display: flex;
+      gap: 8px;
+      border-bottom: 1px solid var(--border-color);
+      padding-bottom: 12px;
+      margin-bottom: 16px;
+    }
+    .etab {
+      padding: 7px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .etab.active {
+      background: #25538C;
+      border-color: #76AEE0;
+      color: #ffffff;
+    }
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    @media (max-width: 600px) {
+      .form-grid { grid-template-columns: 1fr; }
+    }
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .field.full { grid-column: 1 / -1; }
+    .field label {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+    .field input, .field textarea {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-surface, #0b1120);
+      color: var(--text-primary);
+      font-size: 0.87rem;
+      font-family: inherit;
+      outline: none;
+    }
+    .field input:focus, .field textarea:focus {
+      border-color: #76AEE0;
+    }
+    .field textarea {
+      resize: vertical;
+      min-height: 74px;
+      line-height: 1.5;
+    }
+    .kb-editor-list {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      max-height: 540px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+    .kb-editor-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .kb-editor-row span {
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: #93c5fd;
+      min-width: 48px;
+    }
+    .kb-editor-row input {
+      flex: 1;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-surface, #0b1120);
+      color: var(--text-primary);
+      font-size: 0.83rem;
+    }
+    .export-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border-color);
+    }
+    .btn-exp {
+      padding: 9px 14px;
+      border-radius: 9px;
+      font-size: 0.83rem;
+      font-weight: 700;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .btn-exp-docx {
+      background: #25538C;
+      color: #ffffff;
+    }
+    .btn-exp-docx:hover { background: #1d4ed8; }
+    .btn-exp-docx:disabled { opacity: 0.6; cursor: wait; }
+    .btn-exp-sec {
+      background: rgba(118, 174, 224, 0.12);
+      color: #93c5fd;
+      border-color: rgba(118, 174, 224, 0.35);
+    }
+    .btn-exp-sec:hover { background: rgba(118, 174, 224, 0.24); }
+
+    /* ── LIVE A4 PREVIEW PAPER ──────────────────────────── */
+    .a4-preview-wrap {
+      max-height: 660px;
+      overflow-y: auto;
+      border-radius: 10px;
+      background: #e2e8f0;
+      padding: 14px;
+    }
+    .a4-paper {
+      background: #ffffff;
+      color: #1e293b;
+      font-family: 'Cambria', Georgia, serif;
+      border-radius: 6px;
+      overflow: hidden;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.18);
+    }
+    .a4-cover {
+      background: linear-gradient(155deg, #122B52 0%, #25538C 70%, #1b3d6e 100%);
+      color: #ffffff;
+      padding: 36px 28px;
+      text-align: center;
+      border-bottom: 5px solid #76AEE0;
+    }
+    .a4-cover-badge {
+      font-size: 0.72rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #76AEE0;
+      font-weight: 700;
+      margin-bottom: 14px;
+    }
+    .a4-cover img {
+      width: 64px;
+      height: auto;
+      margin: 0 auto 14px;
+      display: block;
+    }
+    .a4-cover h3 {
+      font-size: 1.45rem;
+      font-weight: 800;
+      margin: 6px 0 8px;
+      line-height: 1.25;
+      color: #ffffff;
+    }
+    .a4-cover-meta {
+      font-size: 0.85rem;
+      color: #e2e8f0;
+      margin-bottom: 18px;
+    }
+    .a4-cover-author {
+      font-size: 0.88rem;
+      margin-bottom: 16px;
+    }
+    .a4-cover-inst {
+      font-size: 0.74rem;
+      color: #cbd5e1;
+      letter-spacing: 0.05em;
+      line-height: 1.45;
+    }
+    .a4-body {
+      padding: 24px 26px;
+      font-size: 0.85rem;
+      line-height: 1.55;
+    }
+    .a4-h1 {
+      font-size: 1rem;
+      font-weight: 800;
+      color: #122B52;
+      border-bottom: 2px solid #25538C;
+      padding-bottom: 4px;
+      margin: 14px 0 10px;
+    }
+    .a4-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 14px;
+      font-size: 0.8rem;
+    }
+    .a4-table th, .a4-table td {
+      border: 1px solid #cbd5e1;
+      padding: 6px 8px;
+      text-align: left;
+      vertical-align: top;
+    }
+    .a4-table th {
+      background: #122B52;
+      color: #ffffff;
+    }
+    .a4-table td:first-child {
+      background: #f1f5f9;
+      font-weight: 700;
+      width: 34%;
+    }
+    .a4-kb-ol {
+      padding-left: 18px;
+      margin: 6px 0 14px;
+      font-size: 0.8rem;
+    }
+    .a4-kb-ol li { margin-bottom: 4px; }
+    .a4-sig-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-top: 16px;
+      text-align: center;
+      font-size: 0.78rem;
+      border-top: 1px solid #cbd5e1;
+      padding-top: 14px;
+    }
+
+    /* ── CATALOG SECTION ────────────────────────────────── */
     .filter-bar {
       display: flex;
       flex-wrap: wrap;
       gap: 12px;
       align-items: center;
       justify-content: space-between;
-      margin: 28px 0 22px;
+      margin: 24px 0 20px;
     }
-    .sem-tabs {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
+    .sem-tabs { display: flex; flex-wrap: wrap; gap: 8px; }
     .sem-tab {
       background: var(--bg-card);
       border: 1px solid var(--border-color);
       color: var(--text-secondary);
       padding: 8px 14px;
       border-radius: 999px;
-      font-size: 0.85rem;
+      font-size: 0.84rem;
       font-weight: 600;
       cursor: pointer;
-      transition: all 0.2s ease;
     }
     .sem-tab:hover, .sem-tab.active {
       background: #25538C;
       border-color: #76AEE0;
       color: #ffffff;
     }
-    .search-box {
-      flex: 1;
-      min-width: 240px;
-      max-width: 360px;
-      position: relative;
-    }
+    .search-box { flex: 1; min-width: 240px; max-width: 360px; }
     .search-box input {
       width: 100%;
       padding: 10px 16px;
@@ -52,11 +348,8 @@
       border: 1px solid var(--border-color);
       background: var(--bg-card);
       color: var(--text-primary);
-      font-size: 0.92rem;
+      font-size: 0.9rem;
       outline: none;
-    }
-    .search-box input:focus {
-      border-color: #76AEE0;
     }
     .catalog-grid {
       display: grid;
@@ -72,198 +365,84 @@
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 14px;
+      gap: 12px;
       transition: transform 0.2s ease, border-color 0.2s ease;
     }
-    .modul-card:hover {
-      transform: translateY(-3px);
-      border-color: #76AEE0;
-    }
-    .modul-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
+    .modul-card:hover { transform: translateY(-3px); border-color: #76AEE0; }
+    .modul-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
     .badge-sem {
       background: rgba(37, 83, 140, 0.28);
       color: #93c5fd;
       border: 1px solid rgba(118, 174, 224, 0.35);
       padding: 3px 10px;
       border-radius: 999px;
-      font-size: 0.76rem;
+      font-size: 0.75rem;
       font-weight: 700;
     }
-    .badge-code {
-      font-family: var(--font-mono);
-      font-size: 0.78rem;
-      color: var(--text-muted);
-    }
-    .modul-title {
-      font-size: 1.08rem;
-      font-weight: 700;
-      line-height: 1.35;
-      color: var(--text-primary);
-      margin: 4px 0;
-    }
-    .modul-dosen {
-      font-size: 0.85rem;
-      color: var(--text-secondary);
-    }
-    .modul-metrics {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      font-size: 0.78rem;
-      color: var(--text-muted);
-    }
-    .metric-pill {
-      background: rgba(148, 163, 184, 0.1);
-      padding: 3px 9px;
-      border-radius: 6px;
-    }
-    .modul-actions {
-      display: flex;
-      gap: 10px;
-      padding-top: 8px;
-      border-top: 1px solid var(--border-color);
-    }
+    .badge-code { font-family: var(--font-mono); font-size: 0.78rem; color: var(--text-muted); }
+    .modul-title { font-size: 1.06rem; font-weight: 700; line-height: 1.35; color: var(--text-primary); margin: 4px 0; }
+    .modul-dosen { font-size: 0.84rem; color: var(--text-secondary); }
+    .modul-metrics { display: flex; flex-wrap: wrap; gap: 7px; font-size: 0.76rem; color: var(--text-muted); }
+    .metric-pill { background: rgba(148, 163, 184, 0.1); padding: 3px 8px; border-radius: 6px; }
+    .modul-actions { display: flex; gap: 8px; padding-top: 10px; border-top: 1px solid var(--border-color); }
     .btn-sm {
       flex: 1;
       text-align: center;
-      padding: 9px 12px;
-      border-radius: 9px;
-      font-size: 0.84rem;
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-size: 0.8rem;
       font-weight: 600;
       text-decoration: none;
       cursor: pointer;
       border: 1px solid transparent;
-      transition: all 0.2s ease;
     }
+    .btn-edit {
+      background: rgba(16, 185, 129, 0.14);
+      color: #34d399;
+      border-color: rgba(16, 185, 129, 0.35);
+    }
+    .btn-edit:hover { background: rgba(16, 185, 129, 0.25); }
     .btn-preview {
       background: rgba(118, 174, 224, 0.12);
       color: #93c5fd;
       border-color: rgba(118, 174, 224, 0.3);
     }
-    .btn-preview:hover {
-      background: rgba(118, 174, 224, 0.24);
-    }
-    .btn-download {
-      background: #25538C;
-      color: #ffffff;
-    }
-    .btn-download:hover {
-      background: #1d4ed8;
-    }
-    /* Modal Preview */
+    .btn-download { background: #25538C; color: #ffffff; }
+    .btn-download:hover { background: #1d4ed8; }
+
+    /* Modal */
     .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(2, 6, 23, 0.78);
-      backdrop-filter: blur(6px);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-      z-index: 999;
+      position: fixed; inset: 0; background: rgba(2, 6, 23, 0.78); backdrop-filter: blur(6px);
+      display: none; align-items: center; justify-content: center; padding: 20px; z-index: 999;
     }
     .modal-backdrop.open { display: flex; }
     .modal-panel {
-      background: var(--bg-surface, #0f172a);
-      border: 1px solid var(--border-color);
-      border-radius: 18px;
-      max-width: 820px;
-      width: 100%;
-      max-height: 86vh;
-      overflow-y: auto;
-      padding: 28px;
-      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.5);
+      background: var(--bg-surface, #0f172a); border: 1px solid var(--border-color);
+      border-radius: 18px; max-width: 820px; width: 100%; max-height: 86vh; overflow-y: auto; padding: 26px;
     }
-    .modal-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 16px;
-      border-bottom: 1px solid var(--border-color);
-      padding-bottom: 14px;
-      margin-bottom: 18px;
-    }
-    .modal-close {
-      background: transparent;
-      border: 1px solid var(--border-color);
-      color: var(--text-primary);
-      width: 34px;
-      height: 34px;
-      border-radius: 8px;
-      cursor: pointer;
-      font-size: 1.1rem;
-    }
-    .kb-list {
-      list-style: none;
-      padding: 0;
-      margin: 12px 0 20px;
-      display: grid;
-      gap: 8px;
-    }
-    .kb-list li {
-      background: rgba(37, 83, 140, 0.12);
-      border-left: 3px solid #76AEE0;
-      padding: 8px 12px;
-      border-radius: 0 8px 8px 0;
-      font-size: 0.88rem;
-      color: var(--text-secondary);
-    }
-    .prompt-card {
-      background: var(--bg-card);
-      border: 1px solid var(--border-color);
-      border-radius: 16px;
-      padding: 28px;
-      margin: 24px 0 56px;
-    }
-    .prompt-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 14px;
-      margin: 16px 0;
-    }
-    .prompt-grid input {
-      width: 100%;
-      padding: 10px 14px;
-      border-radius: 9px;
-      border: 1px solid var(--border-color);
-      background: var(--bg-surface, #0b1120);
-      color: var(--text-primary);
-      font-size: 0.9rem;
-    }
-    .prompt-output {
-      background: #090d16;
-      border: 1px solid var(--border-color);
-      border-radius: 10px;
-      padding: 16px;
-      font-family: var(--font-mono);
-      font-size: 0.86rem;
-      color: #e2e8f0;
-      white-space: pre-wrap;
-      margin-bottom: 14px;
-    }
+    .modal-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; border-bottom: 1px solid var(--border-color); padding-bottom: 14px; margin-bottom: 16px; }
+    .modal-close { background: transparent; border: 1px solid var(--border-color); color: var(--text-primary); width: 34px; height: 34px; border-radius: 8px; cursor: pointer; }
+    .kb-list { list-style: none; padding: 0; margin: 12px 0 18px; display: grid; gap: 7px; }
+    .kb-list li { background: rgba(37, 83, 140, 0.12); border-left: 3px solid #76AEE0; padding: 7px 12px; border-radius: 0 8px 8px 0; font-size: 0.86rem; color: var(--text-secondary); }
+
     #toast {
-      position: fixed;
-      bottom: 24px;
-      right: 24px;
-      background: #122B52;
-      color: #ffffff;
-      border: 1px solid #76AEE0;
-      padding: 12px 18px;
-      border-radius: 10px;
-      font-size: 0.88rem;
-      font-weight: 600;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.25s ease;
-      z-index: 1000;
+      position: fixed; bottom: 24px; right: 24px; background: #122B52; color: #ffffff;
+      border: 1px solid #76AEE0; padding: 12px 18px; border-radius: 10px; font-size: 0.86rem;
+      font-weight: 600; opacity: 0; pointer-events: none; transition: opacity 0.25s ease; z-index: 1000;
     }
     #toast.show { opacity: 1; }
+
+    /* Print A4 Portrait */
+    @media print {
+      @page { size: A4 portrait; margin: 1cm; }
+      body * { visibility: hidden; }
+      #a4Paper, #a4Paper * { visibility: visible; }
+      #a4Paper {
+        position: absolute; left: 0; top: 0; width: 100%;
+        box-shadow: none !important; border-radius: 0 !important;
+      }
+      .a4-cover { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    }
   </style>
 </head>
 <body>
@@ -276,8 +455,8 @@
       </a>
       <ul class="nav-links">
         <li><a href="https://mariofahmi.github.io/mariofahmi-edu-skill-forge/">← Portal Edu Skill Forge</a></li>
+        <li><a href="#generator">Generator &amp; Editor Web</a></li>
         <li><a href="#katalog">Katalog 62 Modul</a></li>
-        <li><a href="#generator">Generator Prompt AI</a></li>
         <li><a href="readme.html">Dokumentasi</a></li>
       </ul>
       <div class="nav-actions">
@@ -291,25 +470,23 @@
 
   <header class="hero container">
     <div class="hero-badge">Kurikulum OBE 2026 • Prodi S1 PPKn FKIP UNIROW Tuban</div>
-    <h1>Katalog &amp; Skill AI <span>Modul Ajar OBE 2026</span></h1>
+    <h1>Generator Web &amp; Katalog <span>Modul Ajar OBE 2026</span></h1>
     <p class="hero-subtitle">
-      Repositori resmi 62 Modul Ajar perkuliahan lengkap (12.000–15.350+ kata/modul) berbasis RPS OBE 2026 — dilengkapi
-      <strong>Cover Biru Resmi</strong>, <strong>14 Kegiatan Belajar</strong>, <strong>Kajian Jurnal Scopus/SINTA</strong>,
-      <strong>LKM <em>Case Method</em> 4 Langkah</strong>, dan <strong>Lembar Pengesahan ber-TTD</strong>.
+      Pilih salah satu dari <strong>62 Modul Ajar resmi</strong> (atau buat modul baru), <strong>edit langsung identitas, dosen pengampu, CPL/CPMK, dan 14 Kegiatan Belajar di web</strong>, lalu unduh hasilnya sebagai dokumen <strong>Word (.docx)</strong> ber-cover biru tenang &amp; TTD resmi secara instan.
     </p>
     <div class="hero-actions">
-      <a href="#katalog" class="btn-primary">Jelajahi 62 Modul Ajar</a>
-      <a href="modul-ajar-unirow.skill" download class="btn-secondary">Unduh Paket Skill (.skill)</a>
-      <a href="https://mariofahmi.github.io/skillISORPS/" class="btn-secondary">Buka Portal RPS OBE</a>
+      <a href="#generator" class="btn-primary">✏️ Mulai Edit di Generator Web</a>
+      <a href="#katalog" class="btn-secondary">📚 Jelajahi 62 Modul Ajar</a>
+      <a href="https://mariofahmi.github.io/skillISORPS/" class="btn-secondary">📋 Buka Portal RPS OBE</a>
     </div>
 
     <div class="stats-grid">
       <div class="stat-card">
         <div class="stat-value" id="statCount">62</div>
-        <div class="stat-label">Modul Ajar Siap Unduh (.docx)</div>
+        <div class="stat-label">Modul Ajar Siap Edit &amp; Unduh</div>
       </div>
       <div class="stat-card">
-        <div class="stat-value" id="statWords">~800K+</div>
+        <div class="stat-value" id="statWords">951K+</div>
         <div class="stat-label">Total Kata Substansi Akademik</div>
       </div>
       <div class="stat-card">
@@ -324,10 +501,184 @@
   </header>
 
   <main class="container">
+    <!-- LIVE WEB GENERATOR & EDITOR -->
+    <section id="generator">
+      <div class="section-head">
+        <h2>✏️ Live Generator &amp; Editor Modul Ajar OBE 2026</h2>
+        <p>Edit langsung di browser tanpa instalasi aplikasi. Pratinjau A4 otomatis terbarui dan perubahan langsung disinkronkan ke file Word (.docx) saat diunduh.</p>
+      </div>
+
+      <div class="gen-toolbar">
+        <div class="gen-select-wrap">
+          <label for="moduleSelector">📚 Muat Modul Dasar:</label>
+          <select id="moduleSelector" onchange="selectModuleById(this.value)">
+            <option value="">Memuat daftar 62 modul...</option>
+          </select>
+        </div>
+        <div class="gen-toolbar-btns">
+          <button type="button" class="btn-mini" onclick="startCustomModule()">+ Buat Modul Baru</button>
+          <button type="button" class="btn-mini" onclick="resetCurrentModule()">🔄 Reset ke Asli</button>
+        </div>
+      </div>
+
+      <div class="gen-workbench">
+        <!-- LEFT: EDITOR -->
+        <div class="editor-panel">
+          <div class="editor-tabs">
+            <button type="button" class="etab active" id="tabBtnId" onclick="switchEditorTab('identitas')">1. Identitas &amp; Otorisasi</button>
+            <button type="button" class="etab" id="tabBtnKb" onclick="switchEditorTab('kb')">2. Edit 14 Kegiatan Belajar</button>
+          </div>
+
+          <div id="tabIdentitas">
+            <div class="form-grid">
+              <div class="field full">
+                <label>Nama Mata Kuliah</label>
+                <input id="inpMK" type="text" oninput="syncPreview()">
+              </div>
+              <div class="field">
+                <label>Kode Mata Kuliah</label>
+                <input id="inpKode" type="text" oninput="syncPreview()">
+              </div>
+              <div class="field">
+                <label>Bobot SKS</label>
+                <input id="inpSKS" type="text" oninput="syncPreview()">
+              </div>
+              <div class="field">
+                <label>Semester</label>
+                <input id="inpSem" type="text" oninput="syncPreview()">
+              </div>
+              <div class="field">
+                <label>Rumpun Mata Kuliah</label>
+                <input id="inpRumpun" type="text" oninput="syncPreview()">
+              </div>
+              <div class="field full">
+                <label>Pengembang RPS &amp; Modul (Dosen Pengampu)</label>
+                <input id="inpDosen" type="text" oninput="syncPreview()">
+              </div>
+              <div class="field">
+                <label>Koordinator RMK / UJM</label>
+                <input id="inpKoor" type="text" oninput="syncPreview()">
+              </div>
+              <div class="field">
+                <label>Ketua Program Studi</label>
+                <input id="inpKaprodi" type="text" oninput="syncPreview()">
+              </div>
+              <div class="field">
+                <label>Program Studi</label>
+                <input id="inpProdi" type="text" value="S1 Pendidikan Pancasila dan Kewarganegaraan" oninput="syncPreview()">
+              </div>
+              <div class="field">
+                <label>Mata Kuliah Prasyarat</label>
+                <input id="inpPrasyarat" type="text" oninput="syncPreview()">
+              </div>
+              <div class="field full">
+                <label>Deskripsi Singkat Mata Kuliah</label>
+                <textarea id="inpDesk" oninput="syncPreview()"></textarea>
+              </div>
+              <div class="field full">
+                <label>CPL Prodi yang Dibebankan</label>
+                <textarea id="inpCPL" oninput="syncPreview()"></textarea>
+              </div>
+              <div class="field full">
+                <label>CPMK Utama</label>
+                <textarea id="inpCPMK" oninput="syncPreview()"></textarea>
+              </div>
+            </div>
+          </div>
+
+          <div id="tabKb" style="display:none;">
+            <p style="font-size:0.8rem;color:var(--text-muted);margin-bottom:10px;">
+              Ubah judul masing-masing Kegiatan Belajar (Minggu 1–7 &amp; 9–15). Perubahan langsung tampil di pratinjau dan ikut tersimpan ke file Word (.docx).
+            </p>
+            <div class="kb-editor-list" id="kbEditorList"></div>
+          </div>
+        </div>
+
+        <!-- RIGHT: EXPORT & LIVE A4 PREVIEW -->
+        <div class="preview-panel">
+          <div class="export-bar">
+            <button type="button" id="btnExportDocx" class="btn-exp btn-exp-docx" onclick="exportEditedDocx()">
+              📄 Unduh Word (.docx) Hasil Edit
+            </button>
+            <button type="button" class="btn-exp btn-exp-sec" onclick="window.print()">
+              🖨️ Cetak / PDF
+            </button>
+            <button type="button" class="btn-exp btn-exp-sec" onclick="copyMarkdown()">
+              📋 Salin Markdown
+            </button>
+            <button type="button" class="btn-exp btn-exp-sec" onclick="copyAIPrompt()">
+              🤖 Salin Prompt AI
+            </button>
+          </div>
+
+          <div class="a4-preview-wrap">
+            <div class="a4-paper" id="a4Paper">
+              <div class="a4-cover">
+                <div class="a4-cover-badge">MODUL AJAR PERKULIAHAN • KURIKULUM OBE 2026</div>
+                <img src="assets/logo_unirow.png" alt="Logo UNIROW" onerror="this.style.display='none'">
+                <h3 id="pvTitle">PANCASILA</h3>
+                <div class="a4-cover-meta" id="pvMeta">Kode MK: UNV1108 | 2 SKS | Semester I</div>
+                <div class="a4-cover-author">
+                  <div style="font-size:0.75rem;color:#93c5fd;">Disusun oleh:</div>
+                  <strong id="pvDosen">Tim Pengampu Mata Kuliah</strong>
+                </div>
+                <div class="a4-cover-inst" id="pvInst">
+                  PROGRAM STUDI S1 PENDIDIKAN PANCASILA DAN KEWARGANEGARAAN<br>
+                  FAKULTAS KEGURUAN DAN ILMU PENDIDIKAN<br>
+                  UNIVERSITAS PGRI RONGGOLAWE (UNIROW) TUBAN • 2026
+                </div>
+              </div>
+
+              <div class="a4-body">
+                <div class="a4-h1">IDENTITAS MATA KULIAH &amp; PETA PEMBELAJARAN OBE</div>
+                <table class="a4-table">
+                  <thead>
+                    <tr><th>Parameter</th><th>Keterangan Resmi (Sesuai RPS OBE 2026)</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><td>Nama Mata Kuliah / Kode</td><td id="pvRowMk">-</td></tr>
+                    <tr><td>Rumpun / Bobot / Semester</td><td id="pvRowRumpun">-</td></tr>
+                    <tr><td>Program Studi / Fakultas</td><td id="pvRowProdi">-</td></tr>
+                    <tr><td>Pengembang RPS &amp; Modul</td><td id="pvRowDosen">-</td></tr>
+                    <tr><td>Koordinator RMK / UJM</td><td id="pvRowKoor">-</td></tr>
+                    <tr><td>Ketua Program Studi</td><td id="pvRowKaprodi">-</td></tr>
+                    <tr><td>Mata Kuliah Prasyarat</td><td id="pvRowPrasyarat">-</td></tr>
+                    <tr><td>Formula Nilai Akhir</td><td>NA = (1P + 2TGS + 3UTS + 4UAS) / 10</td></tr>
+                  </tbody>
+                </table>
+
+                <div class="a4-h1">DESKRIPSI &amp; CAPAIAN PEMBELAJARAN</div>
+                <p id="pvDesk" style="margin-bottom:8px;"></p>
+                <p id="pvCPL" style="font-size:0.78rem;color:#334155;margin-bottom:6px;"></p>
+                <p id="pvCPMK" style="font-size:0.78rem;color:#334155;"></p>
+
+                <div class="a4-h1">STRUKTUR 14 KEGIATAN BELAJAR (CASE METHOD &amp; JURNAL)</div>
+                <ol class="a4-kb-ol" id="pvKbList"></ol>
+
+                <div class="a4-sig-grid">
+                  <div>
+                    <div>Mengetahui,<br>Ketua Program Studi</div>
+                    <div style="height:36px;"></div>
+                    <strong id="pvSigKaprodi">Mario Fahmi Syahrial, M.Pd.</strong>
+                  </div>
+                  <div>
+                    <div>Diperiksa &amp; Divalidasi,<br>Koordinator RMK / UJM</div>
+                    <div style="height:36px;"></div>
+                    <strong id="pvSigKoor">Dwi Wahyu Kartikasari, M.Pd.</strong>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CATALOG 62 MODULES -->
     <section id="katalog">
       <div class="section-head">
-        <h2>Katalog Modul Ajar Semester 1–8</h2>
-        <p>Filter berdasarkan semester atau cari mata kuliah/dosen pengampu, lalu pratinjau struktur bab atau unduh berkas Word (.docx) secara langsung.</p>
+        <h2>📚 Katalog 62 Modul Ajar Semester 1–8</h2>
+        <p>Klik <strong>Edit di Web</strong> untuk memuat modul ke Generator Editor di atas, atau langsung unduh berkas Word (.docx) aslinya.</p>
       </div>
 
       <div class="filter-bar">
@@ -351,35 +702,6 @@
         <p style="color: var(--text-muted);">Memuat katalog 62 Modul Ajar...</p>
       </div>
     </section>
-
-    <section id="generator">
-      <div class="section-head">
-        <h2>Generator Prompt AI Modul Ajar (`/modul-ajar`)</h2>
-        <p>Buat modul ajar baru dari dokumen RPS di Google Antigravity, Cursor IDE, atau Claude Code secara otomatis.</p>
-      </div>
-      <div class="prompt-card">
-        <div class="prompt-grid">
-          <div>
-            <label style="font-size:0.8rem;color:var(--text-muted);display:block;margin-bottom:6px;">Nama Mata Kuliah</label>
-            <input id="pMK" type="text" value="Hukum Tata Negara" oninput="updatePrompt()">
-          </div>
-          <div>
-            <label style="font-size:0.8rem;color:var(--text-muted);display:block;margin-bottom:6px;">Kode MK / SKS</label>
-            <input id="pKode" type="text" value="PKN2104 / 3 SKS" oninput="updatePrompt()">
-          </div>
-          <div>
-            <label style="font-size:0.8rem;color:var(--text-muted);display:block;margin-bottom:6px;">Semester</label>
-            <input id="pSem" type="text" value="Semester III" oninput="updatePrompt()">
-          </div>
-          <div>
-            <label style="font-size:0.8rem;color:var(--text-muted);display:block;margin-bottom:6px;">Dosen Pengampu</label>
-            <input id="pDosen" type="text" value="Mario Fahmi Syahrial, M.Pd." oninput="updatePrompt()">
-          </div>
-        </div>
-        <div class="prompt-output" id="promptOutput"></div>
-        <button class="btn-primary" type="button" onclick="copyPrompt()">Salin Prompt /modul-ajar</button>
-      </div>
-    </section>
   </main>
 
   <div class="modal-backdrop" id="previewModal" onclick="if(event.target===this) closeModal()">
@@ -392,19 +714,20 @@
         </div>
         <button class="modal-close" type="button" onclick="closeModal()">✕</button>
       </div>
-      <p id="mDesc" style="font-size:0.93rem;color:var(--text-secondary);line-height:1.7;margin-bottom:16px;"></p>
-      <h4 style="font-size:0.95rem;margin-bottom:8px;">Daftar Kegiatan Belajar (14 Pertemuan Inti)</h4>
+      <p id="mDesc" style="font-size:0.92rem;color:var(--text-secondary);line-height:1.7;margin-bottom:14px;"></p>
+      <h4 style="font-size:0.94rem;margin-bottom:8px;">Daftar Kegiatan Belajar (14 Pertemuan Inti)</h4>
       <ul class="kb-list" id="mKbList"></ul>
-      <div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:flex-end;margin-top:16px;">
+      <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end;margin-top:16px;">
         <button class="btn-secondary" type="button" onclick="closeModal()">Tutup</button>
-        <a id="mDownloadBtn" href="#" download class="btn-primary">Unduh Modul Ajar (.docx)</a>
+        <button class="btn-primary" type="button" id="mEditBtn">✏️ Edit di Generator Web</button>
+        <a id="mDownloadBtn" href="#" download class="btn-primary">⬇️ Unduh .docx Asli</a>
       </div>
     </div>
   </div>
 
   <footer class="footer container">
     <p style="margin-bottom: 8px;">
-      <strong>Skill Modul Ajar Kurikulum OBE 2026</strong> — Bahan Ajar Berbasis RPS, Kajian Jurnal &amp; Case Method
+      <strong>Skill Modul Ajar Kurikulum OBE 2026</strong> — Generator Web &amp; Bahan Ajar Berbasis RPS, Kajian Jurnal &amp; Case Method
     </p>
     <p style="margin-bottom: 8px;">
       Program Studi Pendidikan Pancasila dan Kewarganegaraan (PPKn), Fakultas Keguruan dan Ilmu Pendidikan UNIROW Tuban
@@ -419,11 +742,26 @@
     </p>
   </footer>
 
-  <div id="toast">Tersalin ke clipboard!</div>
+  <div id="toast">Berhasil!</div>
 
   <script>
     let allModules = [];
+    let currentModule = null;
     let activeSem = 'all';
+
+    function xmlEscape(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&apos;');
+    }
+
+    function toRoman(n) {
+      const map = { 1: 'I', 2: 'II', 3: 'III', 4: 'IV', 5: 'V', 6: 'VI', 7: 'VII', 8: 'VIII' };
+      return map[Number(n)] || String(n);
+    }
 
     async function loadCatalog() {
       try {
@@ -432,11 +770,260 @@
         document.getElementById('statCount').textContent = allModules.length;
         const totalWords = allModules.reduce((acc, m) => acc + (m.word_count || 0), 0);
         document.getElementById('statWords').textContent = Math.round(totalWords / 1000) + 'K+';
+
+        const sel = document.getElementById('moduleSelector');
+        sel.innerHTML = allModules.map(m =>
+          `<option value="${m.id}">[Smt ${m.sem}] ${m.name} (${m.code})</option>`
+        ).join('');
+
         renderGrid();
+        if (allModules.length) {
+          const defaultMod = allModules.find(m => m.name.toLowerCase() === 'pancasila') || allModules[0];
+          sel.value = defaultMod.id;
+          loadModuleIntoEditor(defaultMod);
+        }
       } catch (e) {
         document.getElementById('catalogGrid').innerHTML =
-          '<p style="color:#f87171;">Gagal memuat data/catalog.json. Pastikan halaman dijalankan lewat web server atau GitHub Pages.</p>';
+          '<p style="color:#f87171;">Gagal memuat data/catalog.json. Pastikan halaman diakses melalui GitHub Pages atau web server.</p>';
       }
+    }
+
+    function selectModuleById(id) {
+      const mod = allModules.find(m => m.id === id);
+      if (mod) loadModuleIntoEditor(mod);
+    }
+
+    function loadModuleIntoEditor(m) {
+      currentModule = JSON.parse(JSON.stringify(m));
+      document.getElementById('inpMK').value = m.name || '';
+      document.getElementById('inpKode').value = m.code || '';
+      document.getElementById('inpSKS').value = m.sks || '2 SKS';
+      document.getElementById('inpSem').value = `Semester ${toRoman(m.sem)}`;
+      document.getElementById('inpRumpun').value = m.rumpun || 'Mata Kuliah PPKn';
+      document.getElementById('inpDosen').value = m.dosen || 'Tim Pengampu Mata Kuliah';
+      document.getElementById('inpKoor').value = m.koordinator || 'Dwi Wahyu Kartikasari, M.Pd.';
+      document.getElementById('inpKaprodi').value = m.kaprodi || 'Mario Fahmi Syahrial, M.Pd. (NIDN: 0725068902)';
+      document.getElementById('inpProdi').value = 'S1 Pendidikan Pancasila dan Kewarganegaraan';
+      document.getElementById('inpPrasyarat').value = m.prasyarat || 'Tidak ada';
+      document.getElementById('inpDesk').value = m.deskripsi || '';
+      document.getElementById('inpCPL').value = m.cpl || '';
+      document.getElementById('inpCPMK').value = m.cpmk || '';
+
+      const kbContainer = document.getElementById('kbEditorList');
+      const kbs = (m.kb_list && m.kb_list.length) ? m.kb_list : Array.from({ length: 14 }, (_, i) => `KEGIATAN BELAJAR ${i + 1}: Pokok Bahasan Pertemuan ${i < 7 ? i + 1 : i + 2}`);
+      kbContainer.innerHTML = kbs.map((title, idx) => `
+        <div class="kb-editor-row">
+          <span>KB ${idx + 1}</span>
+          <input type="text" class="kb-inp" data-idx="${idx}" value="${title.replace(/"/g, '&quot;')}" oninput="syncPreview()">
+        </div>
+      `).join('');
+
+      syncPreview();
+    }
+
+    function startCustomModule() {
+      const base = allModules.find(m => m.name.toLowerCase() === 'pancasila') || allModules[0];
+      currentModule = base ? JSON.parse(JSON.stringify(base)) : { docx_url: '', kb_list: [] };
+      document.getElementById('inpMK').value = 'Mata Kuliah Baru OBE 2026';
+      document.getElementById('inpKode').value = 'PKN0000';
+      document.getElementById('inpSKS').value = '2 SKS (Teori)';
+      document.getElementById('inpSem').value = 'Semester I';
+      document.getElementById('inpRumpun').value = 'Mata Kuliah Keilmuan dan Keterampilan (MKK)';
+      document.getElementById('inpDosen').value = 'Mario Fahmi Syahrial, M.Pd.';
+      document.getElementById('inpKoor').value = 'Dwi Wahyu Kartikasari, M.Pd.';
+      document.getElementById('inpKaprodi').value = 'Mario Fahmi Syahrial, M.Pd. (NIDN: 0725068902)';
+      document.getElementById('inpPrasyarat').value = 'Tidak ada';
+      document.getElementById('inpDesk').value = 'Tuliskan deskripsi singkat mata kuliah berbasis Kurikulum OBE 2026 di sini.';
+      document.getElementById('inpCPL').value = 'CPL Prodi yang Dibebankan: CPL1, CPL2, CPL3.';
+      document.getElementById('inpCPMK').value = 'CPMK Utama: CPMK1 s.d. CPMK4 selaras RPS OBE 2026.';
+      syncPreview();
+      showToast('Mode Modul Baru aktif — silakan edit dan unduh .docx!');
+    }
+
+    function resetCurrentModule() {
+      const selVal = document.getElementById('moduleSelector').value;
+      if (selVal) {
+        selectModuleById(selVal);
+        showToast('Formulir dikembalikan ke data asli modul!');
+      }
+    }
+
+    function switchEditorTab(tab) {
+      document.getElementById('tabIdentitas').style.display = tab === 'identitas' ? 'block' : 'none';
+      document.getElementById('tabKb').style.display = tab === 'kb' ? 'block' : 'none';
+      document.getElementById('tabBtnId').classList.toggle('active', tab === 'identitas');
+      document.getElementById('tabBtnKb').classList.toggle('active', tab === 'kb');
+    }
+
+    function getFormValues() {
+      return {
+        mk: document.getElementById('inpMK').value.trim() || '-',
+        kode: document.getElementById('inpKode').value.trim() || '-',
+        sks: document.getElementById('inpSKS').value.trim() || '-',
+        sem: document.getElementById('inpSem').value.trim() || '-',
+        rumpun: document.getElementById('inpRumpun').value.trim() || '-',
+        dosen: document.getElementById('inpDosen').value.trim() || '-',
+        koor: document.getElementById('inpKoor').value.trim() || '-',
+        kaprodi: document.getElementById('inpKaprodi').value.trim() || '-',
+        prodi: document.getElementById('inpProdi').value.trim() || '-',
+        prasyarat: document.getElementById('inpPrasyarat').value.trim() || '-',
+        desk: document.getElementById('inpDesk').value.trim() || '',
+        cpl: document.getElementById('inpCPL').value.trim() || '',
+        cpmk: document.getElementById('inpCPMK').value.trim() || '',
+        kbs: Array.from(document.querySelectorAll('.kb-inp')).map(i => i.value.trim())
+      };
+    }
+
+    function syncPreview() {
+      const v = getFormValues();
+      document.getElementById('pvTitle').textContent = v.mk.toUpperCase();
+      document.getElementById('pvMeta').textContent = `Kode MK: ${v.kode}  |  ${v.sks}  |  ${v.sem}`;
+      document.getElementById('pvDosen').textContent = v.dosen;
+      document.getElementById('pvInst').innerHTML =
+        `PROGRAM STUDI ${v.prodi.toUpperCase()}<br>FAKULTAS KEGURUAN DAN ILMU PENDIDIKAN<br>UNIVERSITAS PGRI RONGGOLAWE (UNIROW) TUBAN • 2026`;
+
+      document.getElementById('pvRowMk').textContent = `${v.mk} / ${v.kode}`;
+      document.getElementById('pvRowRumpun').textContent = `${v.rumpun} / ${v.sks} / ${v.sem}`;
+      document.getElementById('pvRowProdi').textContent = `${v.prodi} / FKIP UNIROW Tuban`;
+      document.getElementById('pvRowDosen').textContent = v.dosen;
+      document.getElementById('pvRowKoor').textContent = v.koor;
+      document.getElementById('pvRowKaprodi').textContent = v.kaprodi;
+      document.getElementById('pvRowPrasyarat').textContent = v.prasyarat;
+
+      document.getElementById('pvDesk').textContent = v.desk;
+      document.getElementById('pvCPL').textContent = v.cpl;
+      document.getElementById('pvCPMK').textContent = v.cpmk;
+
+      document.getElementById('pvKbList').innerHTML = v.kbs.map(k => `<li>${k}</li>`).join('');
+      document.getElementById('pvSigKaprodi').textContent = v.kaprodi;
+      document.getElementById('pvSigKoor').textContent = v.koor;
+    }
+
+    async function exportEditedDocx() {
+      if (typeof JSZip === 'undefined') {
+        showToast('Library JSZip sedang dimuat, coba klik lagi 1-2 detik...');
+        return;
+      }
+      if (!currentModule || !currentModule.docx_url) {
+        showToast('Pilih modul dasar terlebih dahulu.');
+        return;
+      }
+
+      const btn = document.getElementById('btnExportDocx');
+      const origText = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerHTML = '⏳ Memproses Word (.docx)...';
+
+      try {
+        const resp = await fetch(encodeURI(currentModule.docx_url));
+        if (!resp.ok) throw new Error('Gagal mengunduh template .docx dasar');
+        const arrayBuf = await resp.arrayBuffer();
+        const zip = await JSZip.loadAsync(arrayBuf);
+        let docXml = await zip.file('word/document.xml').async('string');
+
+        const v = getFormValues();
+        const orig = currentModule;
+
+        // Sinkronisasi teks identitas & judul yang diubah ke XML dokumen Word
+        const pairs = [
+          [`${orig.name} / ${orig.code}`, `${v.mk} / ${v.kode}`],
+          [orig.name, v.mk],
+          [orig.name ? orig.name.toUpperCase() : '', v.mk.toUpperCase()],
+          [orig.code, v.kode],
+          [orig.dosen, v.dosen],
+          [orig.koordinator, v.koor],
+          [orig.kaprodi, v.kaprodi],
+          [orig.rumpun, v.rumpun],
+          [orig.sks, v.sks],
+          [`Semester ${toRoman(orig.sem)}`, v.sem],
+          [orig.prasyarat, v.prasyarat]
+        ];
+
+        for (const [oldVal, newVal] of pairs) {
+          if (oldVal && newVal && oldVal !== newVal && oldVal.length >= 3) {
+            docXml = docXml.split(xmlEscape(oldVal)).join(xmlEscape(newVal));
+          }
+        }
+
+        // Sinkronisasi judul 14 Kegiatan Belajar yang diedit
+        if (orig.kb_list && orig.kb_list.length) {
+          orig.kb_list.forEach((oldKb, idx) => {
+            const newKb = v.kbs[idx];
+            if (oldKb && newKb && oldKb !== newKb) {
+              docXml = docXml.split(xmlEscape(oldKb)).join(xmlEscape(newKb));
+            }
+          });
+        }
+
+        zip.file('word/document.xml', docXml);
+        const blob = await zip.generateAsync({
+          type: 'blob',
+          mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+          compression: 'DEFLATE',
+          compressionOptions: { level: 6 }
+        });
+
+        const safeName = v.mk.replace(/[^a-zA-Z0-9_-]/g, '_').replace(/_+/g, '_').substring(0, 48);
+        const fileName = `Modul_Ajar_${safeName}_OBE_2026.docx`;
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = fileName;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast(`Berhasil mengunduh ${fileName}!`);
+      } catch (err) {
+        console.error(err);
+        showToast('Gagal mengekspor .docx: ' + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = origText;
+      }
+    }
+
+    function copyMarkdown() {
+      const v = getFormValues();
+      const md = `# MODUL AJAR PERKULIAHAN — ${v.mk.toUpperCase()}
+**Kurikulum OBE 2026 — ${v.prodi} FKIP UNIROW Tuban**
+
+## I. IDENTITAS MATA KULIAH
+- **Mata Kuliah / Kode:** ${v.mk} / ${v.kode}
+- **Rumpun / SKS / Semester:** ${v.rumpun} / ${v.sks} / ${v.sem}
+- **Pengembang RPS & Modul:** ${v.dosen}
+- **Koordinator RMK / UJM:** ${v.koor}
+- **Ketua Program Studi:** ${v.kaprodi}
+- **Prasyarat:** ${v.prasyarat}
+
+## II. DESKRIPSI & CAPAIAN PEMBELAJARAN
+${v.desk}
+
+- ${v.cpl}
+- ${v.cpmk}
+
+## III. 14 KEGIATAN BELAJAR
+${v.kbs.map((k, i) => `${i + 1}. ${k}`).join('\n')}
+
+---
+**Karya: Mario Fahmi Syahrial**`;
+      navigator.clipboard.writeText(md).then(() => showToast('Markdown Modul Ajar berhasil disalin!'));
+    }
+
+    function copyAIPrompt() {
+      const v = getFormValues();
+      const prompt = `/modul-ajar buatkan Modul Ajar OBE 2026 lengkap untuk mata kuliah "${v.mk}" (${v.kode}, ${v.sks}, ${v.sem}, Pengembang: ${v.dosen}) berdasarkan RPS resmi UNIROW. Sertakan cover biru tenang, 14 Kegiatan Belajar mendalam, integrasi kajian jurnal Scopus/SINTA, Studi Kasus & LKM Case Method 4 langkah, Glosarium, Daftar Pustaka, serta Lembar Pengesahan ber-TTD Kaprodi & UJM.`;
+      navigator.clipboard.writeText(prompt).then(() => showToast('Prompt /modul-ajar berhasil disalin!'));
+    }
+
+    function editFromCard(id) {
+      const mod = allModules.find(x => x.id === id);
+      if (!mod) return;
+      document.getElementById('moduleSelector').value = mod.id;
+      loadModuleIntoEditor(mod);
+      closeModal();
+      document.getElementById('generator').scrollIntoView({ behavior: 'smooth' });
+      showToast(`"${mod.name}" dimuat ke Generator Editor Web!`);
     }
 
     function renderGrid() {
@@ -449,7 +1036,7 @@
 
       const grid = document.getElementById('catalogGrid');
       if (!filtered.length) {
-        grid.innerHTML = '<p style="color:var(--text-muted);">Tidak ada modul ajar yang cocok dengan filter pencarian.</p>';
+        grid.innerHTML = '<p style="color:var(--text-muted);">Tidak ada modul ajar yang cocok dengan pencarian.</p>';
         return;
       }
 
@@ -465,13 +1052,14 @@
           </div>
           <div>
             <div class="modul-metrics">
-              <span class="metric-pill">${m.kb_count || 14} Kegiatan Belajar</span>
+              <span class="metric-pill">${m.kb_count || 14} KB</span>
               <span class="metric-pill">${(m.word_count || 0).toLocaleString('id-ID')} kata</span>
               <span class="metric-pill">${m.size_kb} KB</span>
             </div>
-            <div class="modul-actions" style="margin-top:12px;">
-              <button class="btn-sm btn-preview" type="button" onclick="openPreview('${m.id}')">Pratinjau Bab</button>
-              <a class="btn-sm btn-download" href="${encodeURI(m.docx_url)}" download>Unduh .docx</a>
+            <div class="modul-actions" style="margin-top:10px;">
+              <button class="btn-sm btn-edit" type="button" onclick="editFromCard('${m.id}')">✏️ Edit di Web</button>
+              <button class="btn-sm btn-preview" type="button" onclick="openPreview('${m.id}')">👁️ Bab</button>
+              <a class="btn-sm btn-download" href="${encodeURI(m.docx_url)}" download>⬇️ .docx</a>
             </div>
           </div>
         </article>
@@ -485,11 +1073,11 @@
       document.getElementById('mTitle').textContent = m.name;
       document.getElementById('mMeta').textContent = `${m.sks} • Pengembang: ${m.dosen} • ${(m.word_count || 0).toLocaleString('id-ID')} kata`;
       document.getElementById('mDesc').textContent = m.deskripsi || 'Modul ajar lengkap berbasis RPS OBE 2026 UNIROW Tuban.';
-      const ul = document.getElementById('mKbList');
-      ul.innerHTML = (m.kb_list && m.kb_list.length)
+      document.getElementById('mKbList').innerHTML = (m.kb_list && m.kb_list.length)
         ? m.kb_list.map(k => `<li>${k}</li>`).join('')
-        : '<li>14 Kegiatan Belajar lengkap (Minggu 1–7 &amp; Minggu 9–15) + Evaluasi UTS/UAS</li>';
+        : '<li>14 Kegiatan Belajar lengkap + Evaluasi UTS/UAS</li>';
       document.getElementById('mDownloadBtn').href = encodeURI(m.docx_url);
+      document.getElementById('mEditBtn').onclick = () => editFromCard(m.id);
       document.getElementById('previewModal').classList.add('open');
     }
 
@@ -497,25 +1085,11 @@
       document.getElementById('previewModal').classList.remove('open');
     }
 
-    function updatePrompt() {
-      const mk = document.getElementById('pMK').value.trim() || 'Mata Kuliah';
-      const kode = document.getElementById('pKode').value.trim() || '-';
-      const sem = document.getElementById('pSem').value.trim() || 'Semester I';
-      const dosen = document.getElementById('pDosen').value.trim() || 'Tim Pengampu Mata Kuliah';
-      document.getElementById('promptOutput').textContent =
-        `/modul-ajar buatkan Modul Ajar OBE 2026 lengkap untuk mata kuliah "${mk}" (${kode}, ${sem}, Dosen: ${dosen}) berdasarkan RPS resmi UNIROW. Sertakan cover biru tenang, 14 Kegiatan Belajar mendalam, integrasi kajian jurnal Scopus/SINTA, Studi Kasus & LKM Case Method 4 langkah, Glosarium, Daftar Pustaka, serta Lembar Pengesahan ber-TTD Kaprodi & UJM.`;
-    }
-
-    function copyPrompt() {
-      const txt = document.getElementById('promptOutput').textContent;
-      navigator.clipboard.writeText(txt).then(() => showToast('Prompt /modul-ajar berhasil disalin!'));
-    }
-
     function showToast(msg) {
       const t = document.getElementById('toast');
       t.textContent = msg;
       t.classList.add('show');
-      setTimeout(() => t.classList.remove('show'), 2400);
+      setTimeout(() => t.classList.remove('show'), 2500);
     }
 
     function toggleTheme() {
@@ -532,7 +1106,6 @@
     });
     document.getElementById('searchInput').addEventListener('input', renderGrid);
 
-    updatePrompt();
     loadCatalog();
   </script>
 </body>
