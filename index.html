@@ -432,16 +432,139 @@
     }
     #toast.show { opacity: 1; }
 
-    /* Print A4 Portrait */
+    /* Print A4 Portrait — Clean Multi-Page (Zero Blank Page) */
+    .a4-full-content {
+      margin-top: 12px;
+      font-size: 0.84rem;
+      line-height: 1.62;
+      color: #1e293b;
+    }
+    .a4-full-content[contenteditable="true"] {
+      outline: 2px dashed #25538C;
+      outline-offset: 6px;
+      background: #fefce8;
+      border-radius: 6px;
+      padding: 8px;
+    }
+    .a4-full-content h1 {
+      font-size: 1.02rem;
+      font-weight: 800;
+      color: #122B52;
+      border-bottom: 2px solid #25538C;
+      padding-bottom: 4px;
+      margin: 22px 0 10px;
+    }
+    .a4-full-content h2 {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: #25538C;
+      margin: 14px 0 6px;
+    }
+    .a4-full-content h3 {
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: #0f172a;
+      margin: 10px 0 4px;
+    }
+    .a4-full-content p {
+      margin: 0 0 8px;
+      text-align: justify;
+    }
+    .a4-full-content ul {
+      margin: 4px 0 10px;
+      padding-left: 20px;
+    }
+    .a4-full-content li {
+      margin-bottom: 4px;
+    }
+    .a4-callout {
+      background: #eff6ff;
+      border: 1px solid #93c5fd;
+      border-left: 4px solid #25538C;
+      border-radius: 6px;
+      padding: 10px 12px;
+      margin: 10px 0 12px;
+      font-size: 0.82rem;
+    }
+    .a4-loading-badge {
+      display: inline-block;
+      background: #dbeafe;
+      color: #1e3a8a;
+      border: 1px solid #93c5fd;
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      margin: 8px 0;
+    }
+    .a4-sig-img {
+      height: 46px;
+      width: auto;
+      display: block;
+      margin: 4px auto;
+    }
     @media print {
-      @page { size: A4 portrait; margin: 1cm; }
-      body * { visibility: hidden; }
-      #a4Paper, #a4Paper * { visibility: visible; }
-      #a4Paper {
-        position: absolute; left: 0; top: 0; width: 100%;
-        box-shadow: none !important; border-radius: 0 !important;
+      @page { size: A4 portrait; margin: 1.4cm 1.5cm; }
+      html, body {
+        background: #ffffff !important;
+        color: #1e293b !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        height: auto !important;
+        overflow: visible !important;
       }
-      .a4-cover { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .navbar, .hero, .section-head, .gen-toolbar, .editor-panel,
+      .export-bar, #katalog, footer, .modal-backdrop, #toast, .a4-loading-badge {
+        display: none !important;
+      }
+      main.container, #generator, .gen-workbench, .preview-panel, .a4-preview-wrap {
+        display: block !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        max-height: none !important;
+        height: auto !important;
+        overflow: visible !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        border: none !important;
+        background: #ffffff !important;
+        box-shadow: none !important;
+      }
+      #a4Paper {
+        display: block !important;
+        width: 100% !important;
+        box-shadow: none !important;
+        border-radius: 0 !important;
+        overflow: visible !important;
+      }
+      .a4-cover {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+        min-height: 24.5cm;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        page-break-after: always;
+        break-after: page;
+      }
+      .a4-body { padding: 0 !important; }
+      .a4-full-content[contenteditable="true"] {
+        outline: none !important;
+        background: transparent !important;
+        padding: 0 !important;
+      }
+      .a4-full-content h1.kb-break {
+        page-break-before: always;
+        break-before: page;
+      }
+      .a4-table, .a4-callout, .a4-sig-grid {
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+      .a4-table th, .a4-callout {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
     }
   </style>
 </head>
@@ -600,8 +723,11 @@
             <button type="button" id="btnExportDocx" class="btn-exp btn-exp-docx" onclick="exportEditedDocx()">
               📄 Unduh Word (.docx) Hasil Edit
             </button>
-            <button type="button" class="btn-exp btn-exp-sec" onclick="window.print()">
-              🖨️ Cetak / PDF
+            <button type="button" id="btnPrintPdf" class="btn-exp btn-exp-sec" onclick="printFullModule()">
+              🖨️ Cetak / PDF Lengkap
+            </button>
+            <button type="button" id="btnDirectEdit" class="btn-exp btn-exp-sec" onclick="toggleDirectEdit()">
+              ✍️ Edit Materi Langsung
             </button>
             <button type="button" class="btn-exp btn-exp-sec" onclick="copyMarkdown()">
               📋 Salin Markdown
@@ -652,18 +778,21 @@
                 <p id="pvCPL" style="font-size:0.78rem;color:#334155;margin-bottom:6px;"></p>
                 <p id="pvCPMK" style="font-size:0.78rem;color:#334155;"></p>
 
-                <div class="a4-h1">STRUKTUR 14 KEGIATAN BELAJAR (CASE METHOD &amp; JURNAL)</div>
+                <div class="a4-h1">STRUKTUR 14 KEGIATAN BELAJAR (RINGKASAN)</div>
                 <ol class="a4-kb-ol" id="pvKbList"></ol>
+
+                <div id="pvContentStatus" class="a4-loading-badge">⏳ Memuat isi materi lengkap 14 Kegiatan Belajar...</div>
+                <div id="pvFullContent" class="a4-full-content"></div>
 
                 <div class="a4-sig-grid">
                   <div>
                     <div>Mengetahui,<br>Ketua Program Studi</div>
-                    <div style="height:36px;"></div>
+                    <img src="assets/ttd_mario_fahmi.png" alt="TTD Kaprodi" class="a4-sig-img" onerror="this.style.display='none'">
                     <strong id="pvSigKaprodi">Mario Fahmi Syahrial, M.Pd.</strong>
                   </div>
                   <div>
                     <div>Diperiksa &amp; Divalidasi,<br>Koordinator RMK / UJM</div>
-                    <div style="height:36px;"></div>
+                    <img src="assets/ttd_dwi_wahyu.png" alt="TTD UJM" class="a4-sig-img" onerror="this.style.display='none'">
                     <strong id="pvSigKoor">Dwi Wahyu Kartikasari, M.Pd.</strong>
                   </div>
                 </div>
@@ -748,6 +877,16 @@
     let allModules = [];
     let currentModule = null;
     let activeSem = 'all';
+    const fullHtmlCache = {};
+    let isLoadingContent = false;
+    let directEditActive = false;
+
+    function htmlEscape(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+    }
 
     function xmlEscape(str) {
       return String(str || '')
@@ -819,6 +958,189 @@
       `).join('');
 
       syncPreview();
+      loadFullModuleContent(m);
+    }
+
+    function extractNodeText(node) {
+      const texts = node.getElementsByTagNameNS('*', 't');
+      let out = '';
+      for (let i = 0; i < texts.length; i++) {
+        out += texts[i].textContent || '';
+      }
+      return out.trim();
+    }
+
+    function renderDocxXmlToHtml(xmlStr) {
+      const parser = new DOMParser();
+      const xmlDoc = parser.parseFromString(xmlStr, 'application/xml');
+      const body = xmlDoc.getElementsByTagNameNS('*', 'body')[0];
+      if (!body) return '';
+
+      let html = [];
+      let inList = false;
+      let startedMainContent = false;
+
+      const closeList = () => {
+        if (inList) {
+          html.push('</ul>');
+          inList = false;
+        }
+      };
+
+      for (let i = 0; i < body.childNodes.length; i++) {
+        const node = body.childNodes[i];
+        const local = node.localName;
+
+        if (local === 'p') {
+          const text = extractNodeText(node);
+          if (!text) continue;
+
+          // Detect Heading style
+          const pStyleEl = node.getElementsByTagNameNS('*', 'pStyle')[0];
+          const styleVal = pStyleEl ? (pStyleEl.getAttribute('w:val') || pStyleEl.getAttribute('val') || '') : '';
+          const upper = text.toUpperCase();
+
+          // Mulai tampilkan mulai dari KEGIATAN BELAJAR 1 (karena Cover & Identitas sudah dirender dinamis di atas)
+          if (!startedMainContent) {
+            if (upper.startsWith('KEGIATAN BELAJAR 1') || upper.startsWith('BAB 1') || upper.startsWith('PERTEMUAN 1')) {
+              startedMainContent = true;
+            } else {
+              continue;
+            }
+          }
+
+          // Hentikan tepat sebelum Lembar Pengesahan (sudah dirender ber-TTD di bawah)
+          if (upper.includes('LEMBAR PENGESAHAN MODUL')) {
+            closeList();
+            break;
+          }
+
+          const isList = styleVal.toLowerCase().includes('list') || node.getElementsByTagNameNS('*', 'numPr').length > 0;
+          if (styleVal === 'Heading1' || styleVal === 'Heading 1' || upper.startsWith('KEGIATAN BELAJAR') || upper.startsWith('EVALUASI ') || upper.startsWith('GLOSARIUM') || upper.startsWith('DAFTAR PUSTAKA')) {
+            closeList();
+            const cls = upper.startsWith('KEGIATAN BELAJAR') || upper.startsWith('EVALUASI ') || upper.startsWith('GLOSARIUM') || upper.startsWith('DAFTAR PUSTAKA') ? ' class="kb-break"' : '';
+            html.push(`<h1${cls}>${htmlEscape(text)}</h1>`);
+          } else if (styleVal === 'Heading2' || styleVal === 'Heading 2') {
+            closeList();
+            html.push(`<h2>${htmlEscape(text)}</h2>`);
+          } else if (styleVal === 'Heading3' || styleVal === 'Heading 3') {
+            closeList();
+            html.push(`<h3>${htmlEscape(text)}</h3>`);
+          } else if (isList) {
+            if (!inList) {
+              html.push('<ul>');
+              inList = true;
+            }
+            html.push(`<li>${htmlEscape(text)}</li>`);
+          } else {
+            closeList();
+            html.push(`<p>${htmlEscape(text)}</p>`);
+          }
+        } else if (local === 'tbl' && startedMainContent) {
+          closeList();
+          const rows = Array.from(node.childNodes).filter(n => n.localName === 'tr');
+          if (!rows.length) continue;
+
+          // Single-cell box (Kajian Jurnal / Kotak Kasus)
+          const firstRowCells = Array.from(rows[0].childNodes).filter(n => n.localName === 'tc');
+          if (rows.length === 1 && firstRowCells.length === 1) {
+            const boxParas = Array.from(firstRowCells[0].getElementsByTagNameNS('*', 'p'))
+              .map(p => extractNodeText(p))
+              .filter(Boolean);
+            if (boxParas.length) {
+              html.push(`<div class="a4-callout"><strong>${htmlEscape(boxParas[0])}</strong>${boxParas.slice(1).map(p => `<p style="margin:6px 0 0;">${htmlEscape(p)}</p>`).join('')}</div>`);
+            }
+            continue;
+          }
+
+          // Multi-row table (Spesifikasi RPS OBE / Glosarium / Rubrik)
+          let tHtml = '<table class="a4-table">';
+          rows.forEach((tr, rIdx) => {
+            const cells = Array.from(tr.childNodes).filter(n => n.localName === 'tc');
+            tHtml += '<tr>';
+            cells.forEach(tc => {
+              const cellText = Array.from(tc.getElementsByTagNameNS('*', 'p'))
+                .map(p => extractNodeText(p))
+                .filter(Boolean)
+                .join('<br>');
+              const tag = rIdx === 0 ? 'th' : 'td';
+              tHtml += `<${tag}>${cellText ? cellText.split('<br>').map(htmlEscape).join('<br>') : '-'}</${tag}>`;
+            });
+            tHtml += '</tr>';
+          });
+          tHtml += '</table>';
+          html.push(tHtml);
+        }
+      }
+      closeList();
+      return html.join('\n');
+    }
+
+    async function loadFullModuleContent(m) {
+      const statusEl = document.getElementById('pvContentStatus');
+      const contentEl = document.getElementById('pvFullContent');
+      if (!m || !m.docx_url) {
+        statusEl.textContent = 'Mode modul baru — Anda dapat mengetik/mengedit materi langsung di sini.';
+        contentEl.innerHTML = '';
+        return;
+      }
+
+      if (fullHtmlCache[m.docx_url]) {
+        contentEl.innerHTML = fullHtmlCache[m.docx_url];
+        statusEl.textContent = `✅ Materi lengkap siap dibaca & dicetak (${(m.word_count || 0).toLocaleString('id-ID')} kata — 14 Kegiatan Belajar + LKM + Glosarium + Pustaka)`;
+        return;
+      }
+
+      if (typeof JSZip === 'undefined') {
+        statusEl.textContent = '⏳ Menunggu JSZip siap...';
+        setTimeout(() => loadFullModuleContent(m), 800);
+        return;
+      }
+
+      isLoadingContent = true;
+      statusEl.textContent = `⏳ Memuat materi lengkap "${m.name}" (${m.size_kb} KB) untuk pratinjau & cetak...`;
+      contentEl.innerHTML = '';
+
+      try {
+        const resp = await fetch(encodeURI(m.docx_url));
+        if (!resp.ok) throw new Error('HTTP ' + resp.status);
+        const buf = await resp.arrayBuffer();
+        const zip = await JSZip.loadAsync(buf);
+        const docXml = await zip.file('word/document.xml').async('string');
+        const rendered = renderDocxXmlToHtml(docXml);
+        fullHtmlCache[m.docx_url] = rendered;
+        if (currentModule && currentModule.docx_url === m.docx_url) {
+          contentEl.innerHTML = rendered;
+          statusEl.textContent = `✅ Materi lengkap siap dibaca & dicetak (${(m.word_count || 0).toLocaleString('id-ID')} kata — 14 Kegiatan Belajar + LKM + Glosarium + Pustaka)`;
+        }
+      } catch (err) {
+        console.error(err);
+        statusEl.textContent = '⚠️ Gagal memuat isi materi lengkap: ' + err.message;
+      } finally {
+        isLoadingContent = false;
+      }
+    }
+
+    async function printFullModule() {
+      const btn = document.getElementById('btnPrintPdf');
+      if (currentModule && currentModule.docx_url && !fullHtmlCache[currentModule.docx_url]) {
+        const orig = btn.innerHTML;
+        btn.innerHTML = '⏳ Menyiapkan Materi Cetak...';
+        await loadFullModuleContent(currentModule);
+        btn.innerHTML = orig;
+      }
+      window.print();
+    }
+
+    function toggleDirectEdit() {
+      const contentEl = document.getElementById('pvFullContent');
+      const btn = document.getElementById('btnDirectEdit');
+      directEditActive = !directEditActive;
+      contentEl.contentEditable = directEditActive ? 'true' : 'false';
+      btn.innerHTML = directEditActive ? '✅ Selesai Edit Materi' : '✍️ Edit Materi Langsung';
+      showToast(directEditActive
+        ? 'Mode Edit Materi aktif — klik langsung paragraf di pratinjau A4 untuk mengedit!'
+        : 'Mode Edit Materi selesai — siap dicetak ke PDF!');
     }
 
     function startCustomModule() {
