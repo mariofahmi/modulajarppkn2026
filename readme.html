@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>README - Skill Modul Ajar UNIROW OBE 2026</title>
+  <meta name="description" content="Dokumentasi resmi Skill Modul Ajar UNIROW OBE 2026 untuk Google Antigravity, Cursor IDE, dan Claude Code.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .docs-article {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-xl);
+      padding: 44px;
+      margin: 36px auto 64px;
+      max-width: 960px;
+      box-shadow: var(--shadow-md);
+    }
+    .docs-article h1 { font-size: 2rem; font-weight: 800; margin-bottom: 12px; }
+    .docs-article h2 { font-size: 1.4rem; font-weight: 800; margin: 32px 0 12px; padding-bottom: 8px; border-bottom: 1px solid var(--border-color); }
+    .docs-article p, .docs-article li { color: var(--text-secondary); line-height: 1.75; margin-bottom: 10px; }
+    .docs-article ul { padding-left: 22px; margin-bottom: 16px; }
+    .docs-article pre {
+      background: #090d16;
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      overflow-x: auto;
+      font-family: var(--font-mono);
+      font-size: 0.88rem;
+      color: #e2e8f0;
+      margin: 14px 0;
+    }
+    @media (max-width: 768px) { .docs-article { padding: 24px; } }
+  </style>
+</head>
+<body>
+  <nav class="navbar">
+    <div class="container nav-container">
+      <a href="index.html" class="brand">
+        <img src="assets/logo_unirow.png" alt="Logo UNIROW" class="brand-logo" onerror="this.style.display='none'">
+        <span>SkillModulAjar</span>
+        <span class="brand-badge">OBE 2026</span>
+      </a>
+      <ul class="nav-links">
+        <li><a href="index.html">← Beranda Katalog</a></li>
+        <li><a href="https://mariofahmi.github.io/mariofahmi-edu-skill-forge/">Portal Edu Skill Forge</a></li>
+      </ul>
+      <div class="nav-actions">
+        <a href="https://github.com/mariofahmi/skillModulAjar" target="_blank" rel="noopener noreferrer" class="btn-github">GitHub</a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container">
+    <article class="docs-article">
+      <h1>Modul Ajar UNIROW — Generator & Katalog Bahan Ajar OBE 2026</h1>
+      <p>Custom AI Skill dan Portal Katalog resmi untuk menyusun, memperdalam, dan mendistribusikan <strong>62 Modul Ajar Perkuliahan</strong> berbasis Kurikulum <strong>OBE 2026</strong> Program Studi S1 PPKn FKIP Universitas PGRI Ronggolawe (UNIROW) Tuban.</p>
+
+      <h2>🌟 Anatomi Baku Modul Ajar OBE 2026</h2>
+      <ul>
+        <li><strong>Sampul Depan Biru Tenang A4</strong> (<code>#122B52</code>, <code>#25538C</code>, <code>#76AEE0</code>) berlogo resmi UNIROW.</li>
+        <li><strong>Identitas & Peta Pembelajaran OBE</strong>: Tabel identitas 9 baris, deskripsi singkat, CPL–CPMK, dan formula nilai akhir <code>NA = (1P + 2TGS + 3UTS + 4UAS) / 10</code>.</li>
+        <li><strong>14 Kegiatan Belajar (Minggu 1–7 & 9–15)</strong>: Spesifikasi Sub-CPMK Bloom, uraian materi mendalam (12.000–15.350+ kata), integrasi <strong>Kajian Jurnal Scopus/SINTA</strong>, <strong>Studi Kasus & LKM <em>Case Method</em> 4 Langkah</strong>, Rangkuman, dan Latihan HOTS.</li>
+        <li><strong>Evaluasi UTS & UAS, Glosarium, Daftar Pustaka, dan Lembar Pengesahan ber-TTD Resmi</strong> Kaprodi & UJM.</li>
+      </ul>
+
+      <h2>🚀 Instalasi Skill AI</h2>
+      <pre><code>git clone https://github.com/mariofahmi/skillModulAjar.git .agents/skills/modul-ajar-unirow</code></pre>
+
+      <h2>💻 Penggunaan via Chat AI & CLI</h2>
+      <pre><code>/modul-ajar buatkan modul ajar OBE 2026 dari RPS Pancasila lengkap dengan 14 kegiatan belajar, kajian jurnal, dan LKM Case Method</code></pre>
+      <pre><code>py ".agents\skills\modul-ajar-unirow\scripts\build_modul_ajar.py" "path\ke\RPS.docx" -o "Modul_Ajar_Output.docx"</code></pre>
+    </article>
+  </main>
+
+  <footer class="footer container">
+    <p><strong>Skill Modul Ajar UNIROW OBE 2026</strong> — Program Studi PPKn FKIP Universitas PGRI Ronggolawe Tuban</p>
+    <p style="margin-top: 8px; font-weight: 600;">Karya: Mario Fahmi Syahrial</p>
+  </footer>
+</body>
+</html>
